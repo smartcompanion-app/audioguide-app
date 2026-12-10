@@ -45,6 +45,46 @@ const isServiceWorkerReady = () =>
       });
   });
 
+const STALL_TIMEOUTS = [10000, 15000, 15000];
+
+const fetchComplete = async (url: string, cache: RequestCache, stallTimeout: number): Promise<Blob> => {
+  const controller = new AbortController();
+  const abort = () => controller.abort(new Error(`Download stalled: ${url}`));
+  let timerId = setTimeout(abort, stallTimeout);
+
+  try {
+    const response = await fetch(url, { cache, signal: controller.signal });
+    if (!response.ok) throw new Error(`Download failed: ${response.status} ${url}`);
+
+    const chunks: BlobPart[] = [];
+    const reader = response.body.getReader();
+
+    for (let result = await reader.read(); !result.done; result = await reader.read()) {
+      clearTimeout(timerId);
+      timerId = setTimeout(abort, stallTimeout);
+      chunks.push(result.value);
+    }
+
+    return new Blob(chunks);
+  } catch (error) {
+    throw controller.signal.aborted ? controller.signal.reason : error;
+  } finally {
+    clearTimeout(timerId);
+  }
+};
+
+const download = async (url: string): Promise<string> => {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const blob = await fetchComplete(url, attempt === 0 ? 'default' : 'reload', STALL_TIMEOUTS[attempt]);
+      return await blob.text();
+    } catch (error) {
+      if (attempt === STALL_TIMEOUTS.length - 1 || !navigator.onLine) throw error;
+      console.warn('Retrying download:', error);
+    }
+  }
+};
+
 const serviceFacade = new ServiceFacade(new BrowserStorage({ namespace: new URL(Env.DATA_URL, document.baseURI).href }));
 
 serviceFacade.registerCollectibleAudioPlayerService(Env.TITLE);
@@ -82,23 +122,8 @@ if (Env.MESSAGING_SUPPORT === 'enabled') {
 
 if (Env.OFFLINE_SUPPORT === 'enabled') {
   serviceFacade.registerOfflineLoadService(
-    () =>
-      fetch(Env.DATA_URL)
-        .then(response => {
-          if (!response.ok) throw new Error(`Data fetch failed: ${response.status}`);
-          return response.json();
-        })
-        .catch(error => {
-          console.error('Failed to load data:', error);
-          throw error;
-        }),
-    (url: string) =>
-      isServiceWorkerReady().then(() =>
-        fetch(url).then(response => {
-          if (!response.ok) throw new Error(`Asset fetch failed: ${response.status}`);
-          return response.text();
-        }),
-      ),
+    () => download(Env.DATA_URL).then(data => JSON.parse(data)),
+    (url: string) => isServiceWorkerReady().then(() => download(url)),
     (_: string) => Promise.resolve(),
     (_1: string, _2: string) => Promise.resolve(),
     () => Promise.resolve([]),
