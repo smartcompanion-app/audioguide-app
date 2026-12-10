@@ -1,5 +1,11 @@
 # smartcompanion-audioguide-app
 
+## 2026.3.1
+
+### Patch Changes
+
+- [#89](https://github.com/smartcompanion-app/audioguide-app/pull/89) [`f3d26be`](https://github.com/smartcompanion-app/audioguide-app/commit/f3d26be6b9c9a51fd929eb4ffcfef67f1eacd86f) Thanks [@stefanhuber](https://github.com/stefanhuber)! - Update the SmartCompanion library to 2.4.0, Ionic to 9.1, Capacitor to 9 and the native audio player to 3, and all other dependencies. Nothing changes for the web app. A native app built from this one needs Capacitor 9, iOS 16 and Android 8 or newer.
+
 ## 2026.3.0
 
 ### Minor Changes
