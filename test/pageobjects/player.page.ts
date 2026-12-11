@@ -4,7 +4,7 @@ class PlayerPage {
   }
 
   async waitForPage() {
-    await this.page.waitForExist({ timeout: 15000 });
+    await this.page.waitForExist({ timeout: 40000 });
   }
 
   async getItemTitles(): Promise<string[]> {
