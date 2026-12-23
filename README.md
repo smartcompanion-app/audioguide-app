@@ -33,6 +33,7 @@ The full documentation lives at **[docs.smartcompanion.app](https://docs.smartco
 - 📱 **Progressive Web App** — works in any modern browser, no app store needed
 - 🌐 **Multilingual** — built-in i18n support for multiple languages
 - 📶 **Offline Support** — optional service worker caching for use without internet
+- 🗺️ **Map** — stations on a vector or raster map, online and offline
 - 🎨 **Fully Customizable** — adapt colors, content, images, and branding
 - 🌗 **Light & Dark Mode** — automatically follows the user's system preference
 - ⚡ **Lightweight** — built with Stencil.js and Ionic for fast performance

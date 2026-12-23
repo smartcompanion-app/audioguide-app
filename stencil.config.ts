@@ -73,6 +73,9 @@ export const config: Config = {
           '**/backspace-outline.svg',
           '**/send-outline.svg',
           '**/share-social-outline.svg',
+          '**/map.svg',
+          // the map's web worker, a component asset of sc-page-map
+          '**/maplibre-gl-worker.mjs',
         ]
       } : null,
       baseUrl: '/',

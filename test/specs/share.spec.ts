@@ -15,7 +15,7 @@ describe('Share app', () => {
   });
 
   it('shows the localized share menu item', async () => {
-    const label = await menu.getMenuItemLabel(3);
+    const label = await menu.getLabelOfItemWithIcon('share-social-outline');
     expect(label).toBe('Recommend Audioguide');
   });
 

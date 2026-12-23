@@ -1,6 +1,6 @@
 importScripts('workbox-v7.4.1/workbox-sw.js');
 
-const { precaching, routing, strategies } = workbox;
+const { precaching, rangeRequests, routing, strategies } = workbox;
 
 // Clean up old precache versions on update
 precaching.cleanupOutdatedCaches();
@@ -17,11 +17,13 @@ routing.registerRoute(
   }),
 );
 
-// Cache assets directory with CacheFirst
+// Cache assets directory with CacheFirst. The map's PMTiles archive is read with range
+// requests; the plugin answers them from the whole file the offline download cached.
 routing.registerRoute(
   ({ request }) => request.url.match(/assets\/.+\..{2,}/),
   new strategies.CacheFirst({
     cacheName: 'assets-cache',
+    plugins: [new rangeRequests.RangeRequestsPlugin()],
   }),
 );
 
