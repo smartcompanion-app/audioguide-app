@@ -49,6 +49,29 @@ class MenuComponent {
     expect(await this.getLabels()).toEqual(expected);
   }
 
+  // the items after the first two depend on the data (map, languages, share), so they are
+  // found by their icon rather than by their position
+  itemWithIcon(icon: string) {
+    return $(`ion-menu ion-item:has(ion-icon[name="${icon}"])`);
+  }
+
+  async getLabelOfItemWithIcon(icon: string): Promise<string> {
+    await this.open();
+    const item = await this.itemWithIcon(icon);
+    await item.waitForExist({ timeout: 15000, timeoutMsg: `Menu item with the icon ${icon} did not appear` });
+    await browser.waitUntil(async () => !(await item.getText()).trim().startsWith('menu-'), {
+      timeout: 10000,
+      timeoutMsg: `Label of the menu item with the icon ${icon} not loaded`,
+    });
+    return (await item.getText()).trim();
+  }
+
+  async clickItemWithIcon(icon: string) {
+    await this.getLabelOfItemWithIcon(icon);
+    await (await this.itemWithIcon(icon)).click();
+    await browser.pause(500);
+  }
+
   async clickMenuItem(index: number) {
     await this.open();
     const items = await this.menuItems;
@@ -65,21 +88,16 @@ class MenuComponent {
   }
 
   async clickLanguage() {
-    await this.clickMenuItem(2);
+    await this.clickItemWithIcon('chatbubbles');
+  }
+
+  async clickMap() {
+    await this.clickItemWithIcon('map');
   }
 
   async clickShare() {
-    await this.open();
-    await browser.waitUntil(async () => (await this.menuItems).length >= 4, { timeout: 15000, timeoutMsg: 'Share menu item did not appear' });
-    const items = await this.menuItems;
-    await browser.waitUntil(
-      async () => {
-        const text = await browser.execute((el: Element) => el.textContent || '', items[3] as any);
-        return !text.trim().startsWith('menu-');
-      },
-      { timeout: 10000, timeoutMsg: 'Share label translation not loaded' },
-    );
-    await items[3].click();
+    await this.getLabelOfItemWithIcon('share-social-outline');
+    await (await this.itemWithIcon('share-social-outline')).click();
     await browser.pause(300);
   }
 }

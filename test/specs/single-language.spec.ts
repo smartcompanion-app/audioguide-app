@@ -13,6 +13,8 @@ describe('Single-language app', () => {
     const data = await (await fetch(DATA_URL)).json();
     data.languages = data.languages.filter((l: { language: string }) => l.language === 'en');
     data.checksum = 'single-language';
+    // this spec is about the language item; map.spec.ts covers the map item
+    delete data.map;
     const mock = await browser.mock(DATA_URL);
     mock.respond(data, { headers: { 'content-type': 'application/json' } });
 
