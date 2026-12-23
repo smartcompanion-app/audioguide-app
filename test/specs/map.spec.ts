@@ -8,7 +8,7 @@ const DATA_URL = 'https://smartcompanion-app.github.io/data-format/animals/data.
 // The sample data, with or without a map. The map's archive is not served: the page then
 // shows the stations on a blank map, which is all the menu and the route need. Drawing
 // the map, online and offline, is covered by test/specs/map/ against the Leon build.
-async function serveData(withMap: boolean) {
+async function sampleData(withMap: boolean) {
   const data = await (await fetch(DATA_URL)).json();
   data.checksum = withMap ? 'with-map' : 'without-map';
   delete data.map;
@@ -23,9 +23,14 @@ async function serveData(withMap: boolean) {
     });
     data.map = { asset: 'map', bounds: { north: 1.203, south: 1.197, east: 1.804, west: 1.796 } };
   }
-  const mock = await browser.mock(DATA_URL);
-  mock.respond(data, { headers: { 'content-type': 'application/json' } });
-  return mock;
+  return data;
+}
+
+// One mock for the whole spec, answering with whichever data a case serves: a second mock
+// of the same URL, set up right after the first one was restored, did not always answer.
+let servedData: object;
+async function serveData(withMap: boolean) {
+  servedData = await sampleData(withMap);
 }
 
 async function startInEnglish() {
@@ -40,16 +45,15 @@ async function startInEnglish() {
 }
 
 describe('Map', () => {
+  before(async () => {
+    const mock = await browser.mock(DATA_URL);
+    mock.respond(() => servedData, { headers: { 'content-type': 'application/json' } });
+  });
+
   describe('data with a map', () => {
-    let mock: WebdriverIO.Mock;
-
     before(async () => {
-      mock = await serveData(true);
+      await serveData(true);
       await startInEnglish();
-    });
-
-    after(async () => {
-      await mock.restore();
     });
 
     it('shows the map item in the menu, after the selection', async () => {
