@@ -9,10 +9,12 @@ import { serviceFacade } from '../../services';
 export class AppRoot {
   @State() translationMenuOverview = serviceFacade.__('menu-overview');
   @State() translationMenuSelection = serviceFacade.__('menu-selection');
+  @State() translationMenuMap = serviceFacade.__('menu-map');
   @State() translationMenuLanguage = serviceFacade.__('menu-language');
   @State() translationMenuShareApp = serviceFacade.__('menu-share-app');
   @State() requireLanguageSelection = false;
   @State() requireShareLink = false;
+  @State() requireMap = false;
 
   async componentDidLoad() {
     // update menu items on every route change: after loading, the app may land on
@@ -27,10 +29,19 @@ export class AppRoot {
   update() {
     this.translationMenuOverview = serviceFacade.__('menu-overview');
     this.translationMenuSelection = serviceFacade.__('menu-selection');
+    this.translationMenuMap = serviceFacade.__('menu-map');
     this.translationMenuLanguage = serviceFacade.__('menu-language');
     this.translationMenuShareApp = serviceFacade.__('menu-share-app');
 
     this.requireLanguageSelection = serviceFacade.getLanguageService().getLanguages().length > 1;
+
+    // the map menu item only shows when the data has a map
+    serviceFacade
+      .getMapService()
+      .getMap()
+      .then(map => {
+        this.requireMap = map != null;
+      });
 
     Share.canShare().then(result => {
       this.requireShareLink = result.value && serviceFacade.getShareService().hasShare();
@@ -77,6 +88,7 @@ export class AppRoot {
             componentProps={{ facade: serviceFacade }}
             beforeEnter={() => serviceFacade.getLanguageService().hasLanguage() || { redirect: '/' }}
           />
+          <ion-route url="/map" component="sc-page-map" componentProps={{ facade: serviceFacade }} beforeEnter={() => serviceFacade.canLoadRoute()} />
           <ion-route url="/error" component="sc-page-error" componentProps={{ facade: serviceFacade }} />
         </ion-router>
 
@@ -94,6 +106,12 @@ export class AppRoot {
                   <ion-icon name="keypad" slot="start"></ion-icon>
                   <ion-label>{this.translationMenuSelection}</ion-label>
                 </ion-item>
+                {this.requireMap && (
+                  <ion-item onClick={() => this.navigate('map')}>
+                    <ion-icon name="map" slot="start"></ion-icon>
+                    <ion-label>{this.translationMenuMap}</ion-label>
+                  </ion-item>
+                )}
                 {this.requireLanguageSelection && (
                   <ion-item onClick={() => this.navigate('language')}>
                     <ion-icon name="chatbubbles" slot="start"></ion-icon>

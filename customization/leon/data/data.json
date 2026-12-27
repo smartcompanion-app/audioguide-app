@@ -1,5 +1,5 @@
 {
-  "checksum": "365784568461",
+  "checksum": "365784568462",
   "languages": [
     {
       "title": "Deutsch",
@@ -11,27 +11,27 @@
       "language": "de",
       "key": "menu-overview",
       "value": "Übersicht"
-    },    
+    },
     {
       "language": "de",
       "key": "menu-selection",
       "value": "Auswahl"
-    },    
+    },
     {
       "language": "de",
       "key": "no-internet",
       "value": "Keine Internetverbindung"
-    },    
+    },
     {
       "language": "de",
       "key": "try-again",
       "value": "Wiederholen"
-    },    
+    },
     {
       "language": "de",
       "key": "enter-pin",
       "value": "Bitte geben Sie den PIN-Code ein, den Sie im Ticketshop erhalten haben."
-    },    
+    },
     {
       "language": "de",
       "key": "pin-error",
@@ -41,7 +41,12 @@
       "language": "de",
       "key": "menu-share-app",
       "value": "Audioguide empfehlen"
-    }    
+    },
+    {
+      "language": "de",
+      "key": "menu-map",
+      "value": "Karte"
+    }
   ],
   "stations": [
     {
@@ -57,7 +62,9 @@
       "images": [
         "i11",
         "i12"
-      ]
+      ],
+      "latitude": 47.285164,
+      "longitude": 12.828902
     },
     {
       "id": "s2",
@@ -72,7 +79,9 @@
       "images": [
         "i21",
         "i22"
-      ]
+      ],
+      "latitude": 47.284611,
+      "longitude": 12.828399
     },
     {
       "id": "s3",
@@ -87,7 +96,9 @@
       "images": [
         "i31",
         "i32"
-      ]
+      ],
+      "latitude": 47.286279,
+      "longitude": 12.824767
     },
     {
       "id": "s4",
@@ -102,7 +113,9 @@
       "images": [
         "i41",
         "i42"
-      ]
+      ],
+      "latitude": 47.286388,
+      "longitude": 12.823829
     },
     {
       "id": "s5",
@@ -117,7 +130,9 @@
       "images": [
         "i51",
         "i52"
-      ]
+      ],
+      "latitude": 47.287663,
+      "longitude": 12.824471
     },
     {
       "id": "s6",
@@ -132,7 +147,9 @@
       "images": [
         "i61",
         "i62"
-      ]
+      ],
+      "latitude": 47.288505,
+      "longitude": 12.814623
     },
     {
       "id": "s7",
@@ -147,7 +164,9 @@
       "images": [
         "i71",
         "i72"
-      ]
+      ],
+      "latitude": 47.286181,
+      "longitude": 12.809477
     },
     {
       "id": "s8",
@@ -162,7 +181,9 @@
       "images": [
         "i81",
         "i82"
-      ]
+      ],
+      "latitude": 47.283671,
+      "longitude": 12.816775
     },
     {
       "id": "s9",
@@ -177,7 +198,9 @@
       "images": [
         "i91",
         "i92"
-      ]
+      ],
+      "latitude": 47.277166,
+      "longitude": 12.85123
     },
     {
       "id": "s10",
@@ -192,7 +215,9 @@
       "images": [
         "i101",
         "i102"
-      ]
+      ],
+      "latitude": 47.286553,
+      "longitude": 12.82438
     }
   ],
   "assets": [
@@ -355,7 +380,74 @@
       "id": "i102",
       "filename": "i102.png",
       "externalUrl": "data/assets/i102.png"
+    },
+    {
+      "id": "map",
+      "filename": "map-1-map.pmtiles",
+      "externalUrl": "data/assets/map-1/map.pmtiles"
+    },
+    {
+      "id": "map-style",
+      "filename": "map-1-style.json",
+      "externalUrl": "data/assets/map-1/style.json"
+    },
+    {
+      "id": "map-font-regular-0-255",
+      "filename": "map-1-fonts-noto-sans-regular-0-255.pbf",
+      "externalUrl": "data/assets/map-1/fonts/Noto%20Sans%20Regular/0-255.pbf"
+    },
+    {
+      "id": "map-font-medium-0-255",
+      "filename": "map-1-fonts-noto-sans-medium-0-255.pbf",
+      "externalUrl": "data/assets/map-1/fonts/Noto%20Sans%20Medium/0-255.pbf"
+    },
+    {
+      "id": "map-font-italic-0-255",
+      "filename": "map-1-fonts-noto-sans-italic-0-255.pbf",
+      "externalUrl": "data/assets/map-1/fonts/Noto%20Sans%20Italic/0-255.pbf"
+    },
+    {
+      "id": "map-sprite-light-json",
+      "filename": "map-1-sprites-light.json",
+      "externalUrl": "data/assets/map-1/sprites/light.json"
+    },
+    {
+      "id": "map-sprite-light-png",
+      "filename": "map-1-sprites-light.png",
+      "externalUrl": "data/assets/map-1/sprites/light.png"
+    },
+    {
+      "id": "map-sprite-light-2x-json",
+      "filename": "map-1-sprites-light-2x.json",
+      "externalUrl": "data/assets/map-1/sprites/light@2x.json"
+    },
+    {
+      "id": "map-sprite-light-2x-png",
+      "filename": "map-1-sprites-light-2x.png",
+      "externalUrl": "data/assets/map-1/sprites/light@2x.png"
     }
   ],
-  "share": "https://smartcompanion-app.github.io/audioguide-app/leon/"
+  "share": "https://smartcompanion-app.github.io/audioguide-app/leon/",
+  "map": {
+    "asset": "map",
+    "bounds": {
+      "north": 47.291,
+      "south": 47.2745,
+      "east": 12.855,
+      "west": 12.806
+    },
+    "minZoom": 13,
+    "maxZoom": 19,
+    "attribution": "<a href=\"https://github.com/protomaps/basemaps\">Protomaps</a> &copy; <a href=\"https://openstreetmap.org/copyright\">OpenStreetMap</a>",
+    "style": "map-style",
+    "styleFiles": [
+      "map-font-regular-0-255",
+      "map-font-medium-0-255",
+      "map-font-italic-0-255",
+      "map-sprite-light-json",
+      "map-sprite-light-png",
+      "map-sprite-light-2x-json",
+      "map-sprite-light-2x-png"
+    ]
+  }
 }

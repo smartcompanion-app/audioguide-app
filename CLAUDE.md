@@ -59,7 +59,8 @@ www/                        # Build output (gitignored)
 
 ### Routing
 - Ionic Router with hash-based routes
-- Routes: `/` (loading), `/language`, `/selection`, `/stations/:stationId`, `/pin`, `/error`
+- Routes: `/` (loading), `/language`, `/selection`, `/stations/:stationId`, `/map`, `/pin`, `/error`
+- The map menu item shows only when the data has a `map` (data format v1.2); `requireMap` asks `getMapService().getMap()` on every route change
 - Route guards via `serviceFacade.canLoadRoute()` in `beforeEnter`
 - Route change listener on `/stations/default` to update reactive state
 
@@ -77,6 +78,8 @@ www/                        # Build output (gitignored)
 - **Online mode**: `registerOnlineLoadService()` — fetches from `Env.DATA_URL`
 - **Offline mode**: `registerOfflineLoadService()` — fetch with service worker caching
 - Toggle via `OFFLINE_SUPPORT` in `stencil.config.ts`
+- The map's PMTiles archive is read with range requests. The offline download caches it whole, and the `RangeRequestsPlugin` on the `assets-cache` route in `src/sw.js` answers each range from it. Without the plugin the library falls back to reading the whole file, which is slow for a large map
+- The map's web worker (`maplibre-gl-worker.mjs`, a component asset of `sc-page-map`) and the `map` icon are listed in the precache globs of `stencil.config.ts`; the worker's `.mjs` matches no other glob
 
 ### Dark Mode
 - Uses Ionic's class-based dark palette (`@ionic/core/css/palettes/dark.class.css`)
@@ -84,6 +87,15 @@ www/                        # Build output (gitignored)
 - Color tokens defined twice in `src/global/app.scss`: light values on `:root`, dark overrides on `:root.ion-palette-dark`
 - Menu logo: two `<img>` elements (`#main-menu-image-light`, `#main-menu-image-dark`); CSS toggles visibility — do not use `content: url(...)` on `<img>` (unreliable cross-browser)
 - Embedders can force a palette via the `UPDATE_DARK_MODE` postMessage and swap logos via `UPDATE_MENU_IMAGE` with `{ light?, dark? }`
+
+### Tests
+
+- `npm test` — the e2e specs against the default build and the sample data, mocked where a spec needs other data
+- `npm run test:offline` — the offline build
+- `npm run test:fonts` — a variant built from `test/fixtures/fonts`
+- `npm run test:map` — a variant built from `customization/leon`, whose data has a vector map: drawn online and offline, the archive read in ranges from the service worker's cache
+- Variants are built into `.variants/<name>/` by `scripts/build-variant.mjs`, with offline support
+- A headless Chrome draws WebGL only in software, so `wdio.conf.ts` passes `--enable-unsafe-swiftshader`; without it the map page has no canvas
 
 ## Configuration & Customization
 

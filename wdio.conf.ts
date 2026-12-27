@@ -2,15 +2,22 @@ import { join } from 'node:path';
 
 const isOffline = process.env.TEST_OFFLINE === 'true';
 const isFonts = process.env.TEST_FONTS === 'true';
-const port = isOffline ? 4568 : isFonts ? 4569 : 4567;
+const isMap = process.env.TEST_MAP === 'true';
+const port = isOffline ? 4568 : isFonts ? 4569 : isMap ? 4570 : 4567;
+// the variants built by scripts/build-variant.mjs
+const variant = isFonts ? 'fonts' : isMap ? 'leon' : null;
 
 const baseChromeArgs = process.env.CI
   ? ['--headless', '--disable-gpu', '--no-sandbox', '--disable-dev-shm-usage', '--window-size=1280,800']
   : ['--auto-open-devtools-for-tabs', '--no-sandbox', '--disable-dev-shm-usage', '--window-size=1280,800'];
 
-const chromeArgs = isOffline || isFonts
-  ? baseChromeArgs
-  : [...baseChromeArgs, '--disable-web-security'];
+// The map draws with WebGL, which a headless Chrome without a GPU offers only in software:
+// Chrome no longer falls back to SwiftShader on its own.
+const webglArgs = ['--enable-unsafe-swiftshader'];
+
+const chromeArgs = isOffline || variant
+  ? [...baseChromeArgs, ...webglArgs]
+  : [...baseChromeArgs, ...webglArgs, '--disable-web-security'];
 
 export const config: WebdriverIO.Config = {
   runner: 'local',
@@ -18,8 +25,10 @@ export const config: WebdriverIO.Config = {
     ? ['./test/specs/offline/**/*.spec.ts']
     : isFonts
       ? ['./test/specs/fonts/**/*.spec.ts']
-      : ['./test/specs/**/*.spec.ts'],
-  exclude: isOffline || isFonts ? [] : ['./test/specs/offline/**', './test/specs/fonts/**'],
+      : isMap
+        ? ['./test/specs/map/**/*.spec.ts']
+        : ['./test/specs/**/*.spec.ts'],
+  exclude: isOffline || variant ? [] : ['./test/specs/offline/**', './test/specs/fonts/**', './test/specs/map/**'],
   tsConfigPath: './test/tsconfig.json',
 
   maxInstances: 1,
@@ -39,7 +48,7 @@ export const config: WebdriverIO.Config = {
   services: [[
     'static-server',
     {
-      folders: [{ mount: '/', path: isFonts ? join(__dirname, '.variants', 'fonts', 'www') : join(__dirname, 'www') }],
+      folders: [{ mount: '/', path: variant ? join(__dirname, '.variants', variant, 'www') : join(__dirname, 'www') }],
       port,
     },
   ]],

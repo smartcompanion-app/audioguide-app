@@ -18,6 +18,7 @@
     "build:offline": "OFFLINE_SUPPORT=true stencil build",
     "test:offline": "npm run build:offline && TEST_OFFLINE=true wdio run wdio.conf.ts",
     "test:fonts": "node scripts/build-variant.mjs test/fixtures/fonts && TEST_FONTS=true wdio run wdio.conf.ts",
+    "test:map": "node scripts/build-variant.mjs customization/leon && TEST_MAP=true wdio run wdio.conf.ts",
     "lint": "eslint src test",
     "format": "prettier --write src test",
     "format:check": "prettier --check src test",
@@ -30,10 +31,10 @@
     "@capacitor/core": "^9.1.1",
     "@capacitor/share": "^9.0.2",
     "@ionic/core": "^9.1.0",
-    "@smartcompanion/data": "^2.4.0",
+    "@smartcompanion/data": "^2.5.0",
     "@smartcompanion/native-audio-player": "^3.0.0",
-    "@smartcompanion/services": "^2.4.0",
-    "@smartcompanion/ui": "^2.4.0"
+    "@smartcompanion/services": "^2.5.0",
+    "@smartcompanion/ui": "^2.5.0"
   },
   "devDependencies": {
     "@changesets/changelog-github": "^2.0.1",

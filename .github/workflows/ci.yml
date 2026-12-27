@@ -74,3 +74,6 @@ jobs:
 
       - name: Run font tests
         run: npm run test:fonts
+
+      - name: Run map tests
+        run: npm run test:map
