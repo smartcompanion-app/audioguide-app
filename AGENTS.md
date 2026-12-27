@@ -136,6 +136,12 @@ Internal packages from the SmartCompanion monorepo — do not modify these direc
 - `@smartcompanion/data` — data types and structures
 - `@smartcompanion/native-audio-player` — audio playback
 
+## Documentation
+
+- The user documentation at https://docs.smartcompanion.app is a Docusaurus site in the [smartcompanion-library](https://github.com/smartcompanion-app/smartcompanion-library) repo, under `packages/docs/docs/` — not in this repo, and not in the `smartcompanion-docs` repo
+- It documents this app as well: the data format, features, customization, deployment, and in `reference/scripts.md` this repo's npm scripts and test modes
+- A change here to behaviour, scripts, configuration or customization needs a matching docs change in a pull request on smartcompanion-library
+
 ## Build Output
 
 - Output: `www/` (gitignored)
