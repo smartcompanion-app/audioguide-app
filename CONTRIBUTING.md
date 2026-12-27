@@ -41,9 +41,9 @@ Stencil dev server with hot reload (`stencil build --dev --watch --serve`).
 
 Production build into `www/`. The `:offline` variant sets `OFFLINE_SUPPORT=true`, which is what makes [`stencil.config.ts`](stencil.config.ts) attach the Workbox `serviceWorker` config to the `www` output target. Without it no service worker is generated at all, so an offline bug can only ever reproduce against the offline build.
 
-#### `npm test` / `npm run test:offline` / `npm run test:fonts`
+#### `npm test` / `npm run test:offline` / `npm run test:fonts` / `npm run test:map`
 
-All three build first, then run WebdriverIO — see [Testing](#testing).
+All four build first, then run WebdriverIO — see [Testing](#testing).
 
 #### `npm run test:dev`
 
@@ -57,19 +57,22 @@ ESLint over `src` and `test`, and Prettier in write or check mode. CI runs `lint
 
 The suite is WebdriverIO with Mocha, driving Chrome through `puppeteer-core`. The configuration is [`wdio.conf.ts`](wdio.conf.ts); specs live in `test/specs` and the page objects they drive in `test/pageobjects`.
 
-There are three modes, and they do not overlap:
+There are four modes, and they do not overlap:
 
 | Command | Specs | Server | Build |
 | --- | --- | --- | --- |
-| `npm test` | `test/specs/**` except `offline/` | static server on `:4567` | `npm run build` |
+| `npm test` | `test/specs/**` except `offline/`, `fonts/` and `map/` | static server on `:4567` | `npm run build` |
 | `npm run test:offline` | `test/specs/offline/**` only | static server on `:4568` | `npm run build:offline` |
 | `npm run test:fonts` | `test/specs/fonts/**` only | static server on `:4569` | `scripts/build-variant.mjs test/fixtures/fonts` |
+| `npm run test:map` | `test/specs/map/**` only | static server on `:4570` | `scripts/build-variant.mjs customization/leon` |
 
-`TEST_OFFLINE=true` and `TEST_FONTS=true` are what flip `wdio.conf.ts` between them. The offline specs run **only** under `test:offline` — a plain `npm test` never touches `test/specs/offline/service-worker.spec.ts`. CI runs all three, so run all three before pushing.
+`TEST_OFFLINE=true`, `TEST_FONTS=true` and `TEST_MAP=true` are what flip `wdio.conf.ts` between them. The offline specs run **only** under `test:offline` — a plain `npm test` never touches `test/specs/offline/service-worker.spec.ts`. CI runs all four, so run all four before pushing.
 
 The font specs need a build the repo's own config never produces, so `scripts/build-variant.mjs` copies the repo to the gitignored `.variants/fonts/`, applies [`test/fixtures/fonts/engraft.variables.yml`](test/fixtures/fonts/engraft.variables.yml) there with engraft and builds it with offline support. The fixture self-hosts Lobster and imports Pacifico from Google Fonts, both under the SIL Open Font License (`test/fixtures/fonts/files/OFL.txt`).
 
-The default run passes `--disable-web-security` to Chrome; the offline and font runs deliberately do not, because the service worker needs a normal origin to register against.
+The map specs build [`customization/leon/`](customization/leon/) the same way. Its data has a vector map, and the specs check that it is drawn online and offline, with the style, fonts and icons read from the app and the archive read in ranges from the service worker's cache. A headless Chrome draws WebGL only in software, so `wdio.conf.ts` passes `--enable-unsafe-swiftshader`; without it the map page has no canvas.
+
+The default run passes `--disable-web-security` to Chrome; the offline, font and map runs deliberately do not, because the service worker needs a normal origin to register against.
 
 ## Customization and variants
 
@@ -104,7 +107,7 @@ Releases run on [changesets](https://github.com/changesets/changesets). Versions
 
 2. **Merge to `main`.** The [`changesets`](.github/workflows/changesets.yml) workflow collects all pending changesets into a `chore: release` pull request that applies the version bump and writes the changelog.
 
-3. **Merge the `chore: release` pull request.** That tags the release and creates the GitHub release, which triggers [`release.yml`](.github/workflows/release.yml): it re-runs both test suites, stamps the version into the `version` meta tag, builds the *animals* and *leon* variants and deploys them to GitHub Pages.
+3. **Merge the `chore: release` pull request.** That tags the release and creates the GitHub release, which triggers [`release.yml`](.github/workflows/release.yml): it re-runs all four test modes, stamps the version into the `version` meta tag, builds the *animals* and *leon* variants and deploys them to GitHub Pages.
 
    Nothing is published to npm — the package is private.
 
@@ -119,7 +122,11 @@ Run the `release` workflow manually (**Actions → release → Run workflow**) a
 Run the full gate before pushing:
 
 ```shell
-npm run lint && npm run format:check && npm test && npm run test:offline && npm run test:fonts
+npm run lint && npm run format:check && npm test && npm run test:offline && npm run test:fonts && npm run test:map
 ```
 
 The pull request template lists the same checks plus the changeset. CI runs them on every pull request.
+
+## Documentation
+
+The documentation at [docs.smartcompanion.app](https://docs.smartcompanion.app/) is built from [smartcompanion-library](https://github.com/smartcompanion-app/smartcompanion-library) (`packages/docs/docs/`), and covers this app too. A change here to behaviour, scripts, configuration or customization needs a matching pull request there.
