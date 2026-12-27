@@ -1,5 +1,11 @@
 # smartcompanion-audioguide-app
 
+## 2026.4.0
+
+### Minor Changes
+
+- [#93](https://github.com/smartcompanion-app/audioguide-app/pull/93) [`2bc0419`](https://github.com/smartcompanion-app/audioguide-app/commit/2bc041992331f52ac34d78ea2c763b260957e71b) Thanks [@stefanhuber](https://github.com/stefanhuber)! - The map of the data: when the data has a `map` (data format v1.2), the menu has a map item, which opens the map with the stations on it. Raster and vector maps both work offline, the service worker answering the map's range requests from the files the offline download cached. The Leon customization has a vector map of Bruck an der Großglocknerstraße.
+
 ## 2026.3.1
 
 ### Patch Changes
